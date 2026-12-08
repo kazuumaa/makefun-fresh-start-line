@@ -1,4 +1,4 @@
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 // One line of advice for someone starting over. My own invented line:
@@ -21,4 +21,11 @@ if (line.includes("\n") || line.includes("\r")) {
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), line, "utf8");
+
+// Round-trip verification: read the file back and confirm it holds the
+// exact line we intended to write, so a silent write failure cannot pass.
+const written = readFileSync(join(outDir, "entry.txt"), "utf8");
+if (written !== line) {
+  throw new Error("entry.txt does not match the intended line");
+}
 console.log(`wrote ${line.length} characters to entry.txt`);
